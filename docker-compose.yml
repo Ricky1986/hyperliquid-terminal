@@ -1,0 +1,35 @@
+# 生产环境只起一个容器：前端静态文件 + Go API 都在这个镜像里。
+#
+# 数据库不在容器里：连接自建 MySQL。后端配置来自 ./backend/.env，
+# 该文件由部署环境准备，不进版本库。
+#
+# 端口只绑回环地址，公网映射由宿主机自己完成（Nginx / 负载均衡 / 防火墙转发）。
+# 生产部署把镜像换成 TCR 版本，见 docker-compose.prod.yml。
+
+services:
+  terminal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hyperliquid-terminal:latest
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      # 容器内必须监听所有网卡，否则端口映射进不来。
+      # 其余配置（APP_ORIGIN、MYSQL_DSN、HL_NETWORK、APP_COOKIE_SECURE）
+      # 来自 backend/.env，environment 里的同名键优先级更高。
+      - APP_ADDR=0.0.0.0:8080
+      - TZ=Asia/Shanghai
+    # 数据库跑在宿主机上时，MYSQL_DSN 用 host.docker.internal；
+    # Linux 靠这行也能解析。远程数据库不需要它。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # 宿主机用 8789，避开其他项目占用的 8080（8787/8788 也已被占用）。
+      # 只绑回环地址，公网访问由宿主机自己映射。
+      - "127.0.0.1:8789:8080"
+    # 私有 CA 的 MySQL：把证书挂进来，并在 backend/.env 设
+    # MYSQL_TLS_CA=/app/certs/mysql-ca.pem
+    # volumes:
+    #   - ./backend/mysql-ca.pem:/app/certs/mysql-ca.pem:ro

@@ -1,0 +1,12 @@
+# 生产部署覆盖文件：只把镜像来源换成 TCR，其余沿用 docker-compose.yml。
+#
+# 用法（服务器的项目目录下，两个 compose 文件都要在）：
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+#
+# 私有仓库记得先 docker login ccr.ccs.tencentyun.com。
+
+services:
+  terminal:
+    image: ccr.ccs.tencentyun.com/keleiyun/hyperliquid-terminal:latest

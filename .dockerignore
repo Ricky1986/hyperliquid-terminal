@@ -1,0 +1,36 @@
+# Docker 构建上下文过滤。
+#
+# 上下文同时给后端编译和运行镜像用：
+#   后端只读 backend/，运行镜像读 backend 编译产物和 frontend/dist。
+# 注意：frontend/dist 要进镜像（npm run build 的产物），不要排除。
+
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+.claude
+DOCKER.md
+docker-push.sh
+docker-pull.sh
+docker-compose.yml
+docker-compose.prod.yml
+compose.dev.yaml
+docs
+database
+cache
+README.md
+
+# 后端本地环境与编译产物
+backend/.env
+backend/.env.*
+backend/hl-terminal
+backend/hl-terminal.exe
+backend/*.log
+
+# 前端本机依赖与构建缓存
+# 运行镜像需要 frontend/dist，这里只排除 node_modules 和临时文件。
+frontend/node_modules
+frontend/.env
+frontend/.env.*
+frontend/scripts
+frontend/*.log

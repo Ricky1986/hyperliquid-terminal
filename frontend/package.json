@@ -1,0 +1,36 @@
+{
+  "name": "hyperliquid-terminal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "smoke:testnet": "node scripts/smoke-testnet.mjs",
+    "smoke:browser": "node scripts/smoke-browser.mjs",
+    "smoke:session": "node scripts/smoke-session.mjs"
+  },
+  "dependencies": {
+    "@nktkas/hyperliquid": "^0.33.0",
+    "decimal.js": "^10.6.0",
+    "lightweight-charts": "^5.0.0",
+    "pinia": "^3.0.0",
+    "viem": "^2.40.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "sass": "^1.90.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.1.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
+}

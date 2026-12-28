@@ -1,0 +1,61 @@
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL DEFAULT '',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+);
+CREATE TABLE IF NOT EXISTS wallets (
+  address CHAR(42) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS challenges (
+  id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  address CHAR(42) NOT NULL,
+  message TEXT NOT NULL,
+  purpose VARCHAR(12) NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  expires_at DATETIME(3) NOT NULL,
+  INDEX (expires_at)
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  INDEX (expires_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS preferences (
+  user_id BIGINT UNSIGNED PRIMARY KEY,
+  locale VARCHAR(5) NOT NULL DEFAULT 'zh',
+  settings JSON NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id BIGINT UNSIGNED NOT NULL,
+  network VARCHAR(7) NOT NULL,
+  symbol VARCHAR(64) NOT NULL,
+  PRIMARY KEY (user_id, network, symbol),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS trading_accounts (
+  user_id BIGINT UNSIGNED NOT NULL,
+  network VARCHAR(7) NOT NULL,
+  address CHAR(42) NOT NULL,
+  label VARCHAR(100) NOT NULL,
+  PRIMARY KEY (user_id, network, address),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS trade_fills (
+  network VARCHAR(7) NOT NULL,
+  address CHAR(42) NOT NULL,
+  tid BIGINT UNSIGNED NOT NULL,
+  coin VARCHAR(64) NOT NULL,
+  side CHAR(1) NOT NULL,
+  price DECIMAL(38,18) NOT NULL,
+  size DECIMAL(38,18) NOT NULL,
+  fee DECIMAL(38,18) NOT NULL,
+  fee_token VARCHAR(64) NOT NULL,
+  closed_pnl DECIMAL(38,18) NOT NULL,
+  timestamp_ms BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (network, address, timestamp_ms, coin, tid)
+);
